@@ -127,3 +127,44 @@ export function suggestSimilar(records, term, limit = 5) {
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'et'))
     .slice(0, limit);
 }
+
+/**
+ * Leiab otsingusõnade asukohad tekstis, et liides saaks need esile tõsta.
+ *
+ * Tagastab vahemikud ALGTEKSTI positsioonidena, kuigi võrdlus käib
+ * väiketähtedel — nii saab esiletõstmisel säilitada algse kirjapildi,
+ * mis vanas trükises on omaette andmestik.
+ *
+ * Kattuvad vahemikud liidetakse, et üks tähemärk ei satuks kahte
+ * <mark>-elementi korraga.
+ */
+export function highlightRanges(text, terms) {
+  const haystack = normalizeForSearch(text);
+  if (!haystack || terms.length === 0) return [];
+
+  const leitud = [];
+  for (const term of terms) {
+    if (!term.text) continue;
+    let from = 0;
+    for (;;) {
+      const i = haystack.indexOf(term.text, from);
+      if (i === -1) break;
+      leitud.push({ start: i, end: i + term.text.length });
+      // Edasi ühe tähemärgi võrra, et leida ka kattuvad esinemised.
+      from = i + 1;
+    }
+  }
+  if (leitud.length === 0) return [];
+
+  leitud.sort((a, b) => a.start - b.start || a.end - b.end);
+  const liidetud = [leitud[0]];
+  for (const vahemik of leitud.slice(1)) {
+    const eelmine = liidetud[liidetud.length - 1];
+    if (vahemik.start <= eelmine.end) {
+      eelmine.end = Math.max(eelmine.end, vahemik.end);
+    } else {
+      liidetud.push(vahemik);
+    }
+  }
+  return liidetud;
+}

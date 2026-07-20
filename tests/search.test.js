@@ -131,3 +131,48 @@ test('suggestSimilar ei paku sõna, mis on juba täpne vaste', () => {
   const records = [{ pealkiri: 'Kalender' }];
   assert.deepEqual(suggestSimilar(records, 'kalender'), []);
 });
+
+import { highlightRanges } from '../docs/search.js';
+
+test('highlightRanges leiab otsingusõna asukoha', () => {
+  assert.deepEqual(highlightRanges('Jutlus surnutest', parseQuery('jutlus')),
+    [{ start: 0, end: 6 }]);
+});
+
+test('highlightRanges on tõsttundetu, aga säilitab algteksti positsioonid', () => {
+  assert.deepEqual(highlightRanges('Samson von Himmelstiern', parseQuery('SAMSON')),
+    [{ start: 0, end: 6 }]);
+});
+
+test('highlightRanges leiab kõik esinemised', () => {
+  assert.deepEqual(highlightRanges('luule ja juhuluule', parseQuery('luule')),
+    [{ start: 0, end: 5 }, { start: 13, end: 18 }]);
+});
+
+test('highlightRanges märgib mitu otsingusõna', () => {
+  const r = highlightRanges('Samson jutlus', parseQuery('samson jutlus'));
+  assert.deepEqual(r, [{ start: 0, end: 6 }, { start: 7, end: 13 }]);
+});
+
+test('highlightRanges liidab kattuvad vahemikud kokku', () => {
+  // "juhuluule": "juhu" on 0-4, "uluu" on 3-7 — kattuvad, liidetakse 0-7
+  const r = highlightRanges('juhuluule', parseQuery('juhu uluu'));
+  assert.deepEqual(r, [{ start: 0, end: 7 }]);
+});
+
+test('highlightRanges märgib fraasi tervikuna', () => {
+  assert.deepEqual(highlightRanges('vana testament siin', parseQuery('"vana testament"')),
+    [{ start: 0, end: 14 }]);
+});
+
+test('highlightRanges tagastab tühja massiivi ilma vasteta', () => {
+  assert.deepEqual(highlightRanges('Kalender', parseQuery('jutlus')), []);
+  assert.deepEqual(highlightRanges('Kalender', parseQuery('')), []);
+  assert.deepEqual(highlightRanges('', parseQuery('jutlus')), []);
+  assert.deepEqual(highlightRanges(null, parseQuery('jutlus')), []);
+});
+
+test('highlightRanges tagastab vahemikud järjekorras', () => {
+  const r = highlightRanges('bbb aaa', parseQuery('aaa bbb'));
+  assert.deepEqual(r, [{ start: 0, end: 3 }, { start: 4, end: 7 }]);
+});

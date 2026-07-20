@@ -4,7 +4,7 @@
  */
 import { applyFilters, emptyState, coverage, sortByYear, FACET_FIELDS } from './filters.js';
 import { countFacet, buildKeywordTree, languageName, recordKeywords } from './facets.js';
-import { parseQuery, suggestSimilar } from './search.js';
+import { parseQuery, suggestSimilar, highlightRanges } from './search.js';
 
 const TULEMUSTE_SAMM = 100;
 
@@ -29,6 +29,31 @@ function onTurvalineLink(väärtus) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Paneb teksti elementi, tõstes otsingusõnad <mark>-iga esile.
+ *
+ * Ehitab tekstisõlmedest, mitte innerHTML-ist: kirjete sisu on
+ * kataloogiandmed ja HTML-ina tõlgendamine avaks skriptisüsti tee.
+ */
+function pane(element, tekst, terms) {
+  element.textContent = '';
+  const vahemikud = terms.length > 0 ? highlightRanges(tekst, terms) : [];
+  if (vahemikud.length === 0) {
+    element.textContent = tekst;
+    return element;
+  }
+  let koht = 0;
+  for (const { start, end } of vahemikud) {
+    if (start > koht) element.append(tekst.slice(koht, start));
+    const mark = document.createElement('mark');
+    mark.textContent = tekst.slice(start, end);
+    element.append(mark);
+    koht = end;
+  }
+  if (koht < tekst.length) element.append(tekst.slice(koht));
+  return element;
 }
 
 // --- Kuvamine ---------------------------------------------------------
@@ -85,27 +110,27 @@ function kuvaSoovitused(tulemused) {
   });
 }
 
-function kirjeElement(kirje) {
+function kirjeElement(kirje, terms) {
   const li = document.createElement('li');
   li.className = 'kirje';
 
   const pealkiri = document.createElement('h3');
   pealkiri.className = 'kirje-pealkiri';
-  pealkiri.textContent = kirje.pealkiri || '(pealkirjata)';
+  pane(pealkiri, kirje.pealkiri || '(pealkirjata)', terms);
   li.append(pealkiri);
 
   const meta = document.createElement('div');
   meta.className = 'kirje-meta';
   const osad = [kirje.autor, kirje.koht, kirje.aasta, languageName(kirje.põhikeel)]
     .filter((osa) => osa);
-  meta.textContent = osad.join(' · ');
+  pane(meta, osad.join(' · '), terms);
   li.append(meta);
 
   const märksõnad = recordKeywords(kirje);
   if (märksõnad.length > 0) {
     const rida = document.createElement('div');
     rida.className = 'kirje-marksona';
-    rida.textContent = märksõnad.join(' | ');
+    pane(rida, märksõnad.join(' | '), terms);
     li.append(rida);
   }
 
@@ -132,7 +157,7 @@ function kirjeElement(kirje) {
         link.rel = 'noopener';
         dd.append(link);
       } else {
-        dd.textContent = väärtus;
+        pane(dd, väärtus, terms);
       }
       dl.append(dt, dd);
     }
@@ -146,6 +171,7 @@ function kirjeElement(kirje) {
 function kuvaTulemused(tulemused) {
   const sihtmärk = el('tulemused');
   sihtmärk.innerHTML = '';
+  const terms = parseQuery(seisund.query ?? '');
 
   if (tulemused.length === 0) {
     const tühi = document.createElement('li');
@@ -156,7 +182,7 @@ function kuvaTulemused(tulemused) {
   }
 
   for (const kirje of tulemused.slice(0, näidatavaid)) {
-    sihtmärk.append(kirjeElement(kirje));
+    sihtmärk.append(kirjeElement(kirje, terms));
   }
 
   if (tulemused.length > näidatavaid) {

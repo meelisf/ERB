@@ -121,3 +121,12 @@ main > * { min-width: 0; }
 
 .laadimine { color: var(--hall); }
 .tyhi-tulemus { color: var(--hall); padding: 1.5rem 0; }
+
+/* Otsingusõna esiletõst tulemustes. Taust, mitte värvimuutus — värv
+   üksi ei ole eristatav värvipimedale ega mustvalgel väljatrükil. */
+mark {
+  background: #fbe7a2;
+  color: inherit;
+  padding: 0 .1em;
+  border-radius: 2px;
+}
