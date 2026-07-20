@@ -53,3 +53,32 @@ test('recordKeywords eemaldab duplikaadid', () => {
 test('recordKeywords talub puuduvaid välju', () => {
   assert.deepEqual(recordKeywords({}), []);
 });
+
+test('keywordPath lahutab pika mõttekriipsu (en dash) abil', () => {
+  assert.deepEqual(keywordPath('Religioosne kirjandus – katekismus'), [
+    'Religioosne kirjandus',
+    'katekismus',
+  ]);
+});
+
+test('keywordPath lahutab tuhmi mõttekriipsu (em dash) abil', () => {
+  assert.deepEqual(keywordPath('Religioosne kirjandus — katekismus'), [
+    'Religioosne kirjandus',
+    'katekismus',
+  ]);
+});
+
+test('keywordPath ei lahuta hüüfeneerimist (hüüfen ilma tühikuteta)', () => {
+  assert.deepEqual(keywordPath('Ida-Virumaa'), ['Ida-Virumaa']);
+  assert.deepEqual(keywordPath('Academia Gustavo-Carolina - disputatsioonid'), [
+    'Academia Gustavo-Carolina',
+    'disputatsioonid',
+  ]);
+});
+
+test('keywordPath talub mitut tühikut eraldaja ümber', () => {
+  assert.deepEqual(keywordPath('Academia Gustavo-Carolina -  disputatsioonid'), [
+    'Academia Gustavo-Carolina',
+    'disputatsioonid',
+  ]);
+});

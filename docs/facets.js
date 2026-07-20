@@ -3,7 +3,9 @@
  */
 
 const KEYWORD_FIELDS = ['märksõna', 'märksõna2'];
-const HIERARCHY_SEPARATOR = ' - ';
+// Hierarhiate eraldaja: hüüfen-miinus, pika mõttekriips (en dash) või
+// tuhmi mõttekriips (em dash), kõik tühikutega ümbritsetud.
+const HIERARCHY_SEPARATOR = /\s+[-–—]\s+/;
 
 /**
  * Lahutab märksõnavälja üksikuteks märksõnadeks.
