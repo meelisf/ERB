@@ -60,6 +60,7 @@ header h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
   display: inline-flex; gap: .4rem; align-items: center;
   padding: .2rem .5rem; background: var(--taust-hele);
   border: 1px solid var(--joon); border-radius: 3px; font-size: .85rem;
+  min-width: 0; overflow-wrap: anywhere;
 }
 .filtrisilt button {
   border: 0; background: none; cursor: pointer; color: var(--hall);
@@ -79,9 +80,13 @@ main > * { min-width: 0; }
 .fassett h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em;
               color: var(--hall); margin: 0 0 .5rem; }
 
+/* Pikim katkematu sõna päris andmetes on 27 tähemärki ja mahub külgribasse,
+   aga märksõnatee võib olla 110 tähemärki — murdumine on kaitse tuleviku
+   andmete vastu, mitte praeguse vea parandus. */
 .fassetivalik {
   display: flex; justify-content: space-between; gap: .5rem;
   padding: .15rem 0; cursor: pointer; font-size: .9rem;
+  min-width: 0; overflow-wrap: anywhere;
 }
 .fassetivalik:hover { color: var(--esile); }
 .fassetivalik.valitud { font-weight: bold; color: var(--esile); }
@@ -96,7 +101,8 @@ main > * { min-width: 0; }
 .kokkuvõte strong { font-size: 1.1rem; }
 .kaetus { color: var(--hall); font-size: .85rem; }
 
-.soovitused { padding: .75rem; background: var(--taust-hele); border-radius: 3px; margin-bottom: 1rem; }
+.soovitused { padding: .75rem; background: var(--taust-hele); border-radius: 3px;
+              margin-bottom: 1rem; overflow-wrap: anywhere; }
 .soovitused button { border: 0; background: none; color: var(--esile);
                      cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
 
