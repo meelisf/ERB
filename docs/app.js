@@ -14,6 +14,23 @@ let näidatavaid = TULEMUSTE_SAMM;
 
 const el = (id) => document.getElementById(id);
 
+/**
+ * Kas URL-i tohib panna lingi href-i?
+ *
+ * `url` väli pärineb RaRa curated-andmestikust, mida uuendatakse eraldi
+ * meist. Kõik praegused 2671 väärtust on http(s), aga kontrollimata
+ * `javascript:` väärtus muutuks klõpsul käivitatavaks skriptiks.
+ * Lubame ainult http ja https; muu kuvatakse tavalise tekstina.
+ */
+function onTurvalineLink(väärtus) {
+  if (!väärtus) return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(väärtus, location.href).protocol);
+  } catch {
+    return false;
+  }
+}
+
 // --- Kuvamine ---------------------------------------------------------
 
 function kuvaKokkuvõte(tulemused) {
@@ -107,7 +124,7 @@ function kirjeElement(kirje) {
       const dt = document.createElement('dt');
       dt.textContent = võti;
       const dd = document.createElement('dd');
-      if (võti === 'url') {
+      if (võti === 'url' && onTurvalineLink(väärtus)) {
         const link = document.createElement('a');
         link.href = väärtus;
         link.textContent = 'Digiteeritud eksemplar';
@@ -298,7 +315,9 @@ function seisundUrli() {
   if (seisund.yearTo) params.set('kuni', seisund.yearTo);
   if (seisund.keyword.length > 0) params.set('marksona', seisund.keyword.join(' - '));
   for (const [field, väärtused] of Object.entries(seisund.facets)) {
-    params.set(field, väärtused.join('|'));
+    // Iga väärtus omaette parameetrina, mitte eraldajaga ühte stringi
+    // kokku pandult: nii ei saa väärtuses olev eraldajamärk filtrit rikkuda.
+    for (const väärtus of väärtused) params.append(field, väärtus);
   }
   const query = params.toString();
   history.replaceState(null, '', query ? `?${query}` : location.pathname);
@@ -313,8 +332,8 @@ function seisundUrlist() {
   const märksõna = params.get('marksona');
   seisund.keyword = märksõna ? märksõna.split(' - ') : [];
   for (const { field } of FACET_FIELDS) {
-    const väärtus = params.get(field);
-    if (väärtus) seisund.facets[field] = väärtus.split('|');
+    const väärtused = params.getAll(field);
+    if (väärtused.length > 0) seisund.facets[field] = väärtused;
   }
   el('otsing').value = seisund.query;
   el('aasta-alates').value = seisund.yearFrom;
