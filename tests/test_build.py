@@ -76,5 +76,73 @@ class TestConstants(unittest.TestCase):
         self.assertEqual(YEAR_LIMIT, 1840)
 
 
+from build import build_url_index, resolve_url, add_urls
+
+
+class TestUrlIndex(unittest.TestCase):
+    def _index(self):
+        rows = [
+            {"title": "Jutlus surnute ülestõusmisest",
+             "publication_date_cleaned": "1790",
+             "access_uri": "https://digar.ee/1"},
+            {"title": "Ood keisrinnale", "publication_date_cleaned": "1820",
+             "access_uri": ""},
+            # kaks kirjet sama võtmega, sama URL
+            {"title": "Kalender", "publication_date_cleaned": "1750",
+             "access_uri": "https://digar.ee/2"},
+            {"title": "Kalender", "publication_date_cleaned": "1750",
+             "access_uri": "https://digar.ee/2"},
+            # kaks kirjet sama võtmega, ERINEVAD URL-id
+            {"title": "Eleegia", "publication_date_cleaned": "1830",
+             "access_uri": "https://digar.ee/3"},
+            {"title": "Eleegia", "publication_date_cleaned": "1830",
+             "access_uri": "https://digar.ee/4"},
+        ]
+        return build_url_index(rows)
+
+    def test_uhene_vaste_annab_urli(self):
+        url = resolve_url(self._index(), "Jutlus surnute ülestõusmisest", "1790")
+        self.assertEqual(url, "https://digar.ee/1")
+
+    def test_kirjavahemargid_ei_takista_vastendust(self):
+        url = resolve_url(self._index(), "Jutlus, surnute :ülestõusmisest", "1790")
+        self.assertEqual(url, "https://digar.ee/1")
+
+    def test_sama_url_mitmel_vastel_lubatud(self):
+        self.assertEqual(resolve_url(self._index(), "Kalender", "1750"),
+                         "https://digar.ee/2")
+
+    def test_vastuolulised_urlid_jaetakse_lisamata(self):
+        # Vale link skanni juurde on halvem kui link puudu.
+        self.assertEqual(resolve_url(self._index(), "Eleegia", "1830"), "")
+
+    def test_vaste_puudumisel_tuhi(self):
+        self.assertEqual(resolve_url(self._index(), "Olematu teos", "1700"), "")
+
+    def test_vale_aasta_ei_vastendu(self):
+        self.assertEqual(
+            resolve_url(self._index(), "Jutlus surnute ülestõusmisest", "1791"), "")
+
+    def test_tuhi_access_uri_ei_lahe_indeksisse(self):
+        self.assertEqual(resolve_url(self._index(), "Ood keisrinnale", "1820"), "")
+
+
+class TestAddUrls(unittest.TestCase):
+    def test_lisab_url_valja_koigile_kirjetele(self):
+        index = build_url_index([
+            {"title": "Jutlus", "publication_date_cleaned": "1790",
+             "access_uri": "https://digar.ee/1"},
+        ])
+        records = [
+            {"pealkiri": "Jutlus", "aasta": "1790"},
+            {"pealkiri": "Kalender", "aasta": "1750"},
+        ]
+        count = add_urls(records, index)
+        self.assertEqual(count, 1)
+        self.assertEqual(records[0]["url"], "https://digar.ee/1")
+        # Väli on olemas ka siis, kui väärtust pole — nii on JSON ühtlane
+        self.assertEqual(records[1]["url"], "")
+
+
 if __name__ == "__main__":
     unittest.main()

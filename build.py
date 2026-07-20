@@ -81,15 +81,90 @@ def read_erb(path=ERB_CSV):
         return [clean_record(row) for row in csv.DictReader(handle)]
 
 
+def build_url_index(enb_rows):
+    """
+    Indeks võtmega (normaliseeritud pealkiri, aasta) -> URL-ide hulk.
+
+    Hulk, mitte üksik väärtus: sama võtmega võib olla mitu kirjet ja
+    peame teadma, kas nad on omavahel nõus.
+    """
+    index = defaultdict(set)
+    for row in enb_rows:
+        url = clean_value(row.get("access_uri"))
+        if not url:
+            continue
+        key = (normalize_title(row.get("title")),
+               clean_value(row.get("publication_date_cleaned")))
+        index[key].add(url)
+    return index
+
+
+def resolve_url(index, title, year):
+    """
+    URL ainult siis, kui vastus on üheselt selge.
+
+    Kui sama võtmega kirjed viitavad ERINEVATELE URL-idele, ei saa me
+    teada, milline neist on õige — sel juhul jääb väli tühjaks.
+    Vale link skanni juurde on halvem kui link puudu.
+    """
+    urls = index.get((normalize_title(title), clean_value(year)))
+    if not urls or len(urls) > 1:
+        return ""
+    return next(iter(urls))
+
+
+def add_urls(records, index):
+    """Lisab igale kirjele 'url' välja. Tagastab lisatud URL-ide arvu."""
+    added = 0
+    for record in records:
+        url = resolve_url(index, record.get("pealkiri"), record.get("aasta"))
+        record["url"] = url
+        if url:
+            added += 1
+    return added
+
+
+def read_enb(path=ENB_TSV):
+    """
+    Loeb enb_books.tsv kuni-YEAR_LIMIT kirjed.
+
+    Fail on 185 MB ja seetõttu .gitignore'is — loeme voona, mitte mällu.
+    csv.field_size_limit on vajalik, sest mõned väljad on väga pikad.
+    """
+    csv.field_size_limit(10 ** 9)
+    with open(path, encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            try:
+                year = int(row["publication_date_cleaned"])
+            except (ValueError, TypeError, KeyError):
+                continue
+            if year <= YEAR_LIMIT:
+                yield row
+
+
 def main():
     if not ERB_CSV.exists():
         sys.exit(f"Puudub {ERB_CSV}")
     records = read_erb()
     print(f"Loetud {len(records)} kirjet failist {ERB_CSV.name}")
+
+    if ENB_TSV.exists():
+        index = build_url_index(read_enb())
+        added = add_urls(records, index)
+        print(f"Lisatud {added} URL-i ({added / len(records) * 100:.1f}%)")
+    else:
+        # enb_books.tsv on .gitignore'is — leht peab ehituma ka ilma selleta,
+        # lihtsalt ilma linkideta digiteeritud eksemplaridele.
+        for record in records:
+            record["url"] = ""
+        print(f"HOIATUS: {ENB_TSV.name} puudub, URL-e ei lisata.")
+        print("Laadi alla: https://doi.org/10.5281/zenodo.14083326")
+
     OUTPUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_JSON, "w", encoding="utf-8") as handle:
         json.dump(records, handle, ensure_ascii=False)
-    print(f"Kirjutatud {OUTPUT_JSON}")
+    size_mb = OUTPUT_JSON.stat().st_size / 1e6
+    print(f"Kirjutatud {OUTPUT_JSON} ({size_mb:.1f} MB)")
 
 
 if __name__ == "__main__":
