@@ -14,6 +14,23 @@ export function normalizeForSearch(text) {
 }
 
 /**
+ * Väljad, mida vaba tekstiotsing läbib.
+ *
+ * `trükkimiskoht` on siin tahtlikult, kuigi fassetina kasutatakse `koht`i:
+ * see hoiab transkribeeritud ajaloolist kuju ("Dorpat,", "[Reval :"),
+ * mis on omaette uurimisandmestik ja peab olema leitav.
+ */
+export const SEARCH_FIELDS = [
+  'pealkiri',
+  'pealkiri_variant',
+  'autor',
+  'märksõna',
+  'märksõna2',
+  'trükkal',
+  'trükkimiskoht',
+];
+
+/**
  * Parsib otsingusõnad. Jutumärkides osa on fraas (sõnad peavad olema
  * kõrvuti samas väljas), ülejäänud on eraldiseisvad sõnad, millest
  * igaüks peab esinema vähemalt ühes otsitavas väljas.
@@ -35,4 +52,19 @@ export function parseQuery(queryString) {
     }
   }
   return terms;
+}
+
+/**
+ * Kas kirje vastab kõigile otsingusõnadele?
+ *
+ * Tavasõna: peab esinema osastringina vähemalt ühes otsitavas väljas.
+ * Fraas: peab esinema tervikuna ÜHE välja sees (sõnad kõrvuti).
+ * Mitu sõna: KÕIK peavad esinema (nagu järjestikused filter-käsud R-is).
+ */
+export function recordMatchesQuery(record, terms) {
+  if (terms.length === 0) return true;
+  const haystacks = SEARCH_FIELDS.map((field) => normalizeForSearch(record[field]));
+  return terms.every((term) =>
+    haystacks.some((haystack) => haystack.includes(term.text))
+  );
 }
