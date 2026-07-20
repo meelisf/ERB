@@ -59,7 +59,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test"
   }
 }
 ```
@@ -1043,8 +1043,10 @@ Expected: PASS, 14 testi
 
 - [ ] **Step 5: Käivita kõik testid koos**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: PASS, 52 testi kokku
+
+Node 22 ei võta `--test` järel kaustanime (tõlgendab seda moodulina) — argumendita kuju leiab testid ise üles.
 
 - [ ] **Step 6: Commit**
 
@@ -2067,7 +2069,7 @@ Peata server `Ctrl+C`.
 
 - [ ] **Step 3: Käivita kõik automaattestid**
 
-Run: `node --test tests/ && python3 -m unittest discover tests`
+Run: `node --test && python3 -m unittest discover tests`
 Expected: mõlemad PASS
 
 - [ ] **Step 4: Commit**
@@ -2140,7 +2142,7 @@ Ajapiiri muutmiseks: konstant `YEAR_LIMIT` failis `build.py`.
 ## Testid
 
 ```bash
-node --test tests/                    # JavaScripti loogika
+node --test                           # JavaScripti loogika
 python3 -m unittest discover tests    # build.py
 ```
 
@@ -2204,7 +2206,7 @@ päriselt repos: `git ls-files docs/data.json`.
 - [ ] **Step 6: Lõppkontroll**
 
 ```bash
-node --test tests/ && python3 -m unittest discover tests && git status --short
+node --test && python3 -m unittest discover tests && git status --short
 ```
 
 Expected: kõik testid läbivad, töökataloog puhas.
