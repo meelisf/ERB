@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERB otsing — eesti rahvusbibliograafia kuni 1840</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Eesti rahvusbibliograafia kuni 1840</h1>
+    <p class="alapealkiri">10 399 kirjet</p>
+  </header>
+
+  <div class="otsinguriba">
+    <input type="search" id="otsing" placeholder="Otsi pealkirjast, autorist, märksõnast, trükkalist…"
+           autocomplete="off" spellcheck="false">
+    <label class="aastad">
+      Aastad
+      <input type="number" id="aasta-alates" placeholder="1535" min="1400" max="1840">
+      <span>–</span>
+      <input type="number" id="aasta-kuni" placeholder="1840" min="1400" max="1840">
+    </label>
+  </div>
+
+  <p class="vihje">
+    Otsing leiab osalisi sõnu: <code>samson</code> annab ka <code>Samsonius</code>.
+    Mitu sõna tähendab, et kõik peavad esinema. Täpne fraas käib jutumärkides:
+    <code>"vana testament"</code>.
+  </p>
+
+  <div id="aktiivsed-filtrid" class="aktiivsed-filtrid" hidden></div>
+
+  <main>
+    <aside id="fassetid" class="fassetid">
+      <section class="fassett">
+        <h2>Märksõna</h2>
+        <div id="marksonapuu"></div>
+      </section>
+    </aside>
+
+    <section class="tulemuste-ala">
+      <p id="laadimine" class="laadimine">Laen andmeid…</p>
+      <div id="kokkuvõte" class="kokkuvõte" hidden></div>
+      <div id="soovitused" class="soovitused" hidden></div>
+      <ol id="tulemused" class="tulemused"></ol>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
