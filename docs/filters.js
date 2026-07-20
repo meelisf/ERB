@@ -25,6 +25,36 @@ export function emptyState() {
   return { query: '', yearFrom: '', yearTo: '', keyword: [], facets: {} };
 }
 
+/**
+ * Järjestab kirjed ilmumisaasta järgi kasvavalt.
+ *
+ * Sama aasta sees autori, siis pealkirja järgi — nii nagu bibliograafias
+ * tavaks. Autorita kirjeid on 36%, need lähevad sama aasta lõppu, et nad
+ * ei trügiks nimeliste ette.
+ *
+ * Aasta võrreldakse arvuna, mitte tekstina: tekstivõrdluses oleks
+ * "1000" < "999". Tagastab uue massiivi, algset ei muuda.
+ */
+export function sortByYear(records) {
+  const aasta = (r) => {
+    const n = Number.parseInt(r.aasta, 10);
+    // Aastata kirje lõppu, mitte algusesse.
+    return Number.isNaN(n) ? Number.POSITIVE_INFINITY : n;
+  };
+  const tekst = (v) => (v ?? '').trim();
+  return [...records].sort((a, b) => {
+    const vahe = aasta(a) - aasta(b);
+    if (vahe !== 0) return vahe;
+    const autorA = tekst(a.autor);
+    const autorB = tekst(b.autor);
+    if (!autorA !== !autorB) return autorA ? -1 : 1;
+    return (
+      autorA.localeCompare(autorB, 'et') ||
+      tekst(a.pealkiri).localeCompare(tekst(b.pealkiri), 'et')
+    );
+  });
+}
+
 function matchesYear(record, yearFrom, yearTo) {
   if (!yearFrom && !yearTo) return true;
   const year = Number.parseInt(record.aasta, 10);

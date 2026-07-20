@@ -87,3 +87,48 @@ test('FACET_FIELDS kasutab normaliseeritud kohavälja', () => {
   assert.ok(väljad.includes('koht'), 'peab kasutama normaliseeritud koht-välja');
   assert.ok(!väljad.includes('trükkimiskoht'), 'trükkimiskoht laguneks variantideks');
 });
+
+import { sortByYear } from '../docs/filters.js';
+
+test('sortByYear järjestab aastad kasvavalt', () => {
+  const tulemus = sortByYear([
+    { aasta: '1801', pealkiri: 'C' },
+    { aasta: '1636', pealkiri: 'A' },
+    { aasta: '1732', pealkiri: 'B' },
+  ]);
+  assert.deepEqual(tulemus.map((r) => r.aasta), ['1636', '1732', '1801']);
+});
+
+test('sortByYear võrdleb arvuna, mitte tekstina', () => {
+  // tekstina oleks "1000" < "999"
+  const tulemus = sortByYear([{ aasta: '1000' }, { aasta: '999' }]);
+  assert.deepEqual(tulemus.map((r) => r.aasta), ['999', '1000']);
+});
+
+test('sortByYear järjestab sama aasta sees autori järgi', () => {
+  const tulemus = sortByYear([
+    { aasta: '1700', autor: 'Hezel, Johann', pealkiri: 'X' },
+    { aasta: '1700', autor: 'Ackermann, Cäsar', pealkiri: 'Y' },
+  ]);
+  assert.deepEqual(tulemus.map((r) => r.autor), ['Ackermann, Cäsar', 'Hezel, Johann']);
+});
+
+test('sortByYear paigutab autorita kirjed sama aasta lõppu', () => {
+  // autor puudub 36% kirjetest — need ei tohi nimeliste ette trügida
+  const tulemus = sortByYear([
+    { aasta: '1700', autor: '', pealkiri: 'Kalender' },
+    { aasta: '1700', autor: 'Hezel, Johann', pealkiri: 'Jutlus' },
+  ]);
+  assert.deepEqual(tulemus.map((r) => r.pealkiri), ['Jutlus', 'Kalender']);
+});
+
+test('sortByYear ei muuda algset massiivi', () => {
+  const algne = [{ aasta: '1801' }, { aasta: '1636' }];
+  sortByYear(algne);
+  assert.deepEqual(algne.map((r) => r.aasta), ['1801', '1636']);
+});
+
+test('sortByYear paigutab aastata kirjed lõppu', () => {
+  const tulemus = sortByYear([{ aasta: '' }, { aasta: '1700' }]);
+  assert.deepEqual(tulemus.map((r) => r.aasta), ['1700', '']);
+});

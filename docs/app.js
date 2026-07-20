@@ -2,7 +2,7 @@
  * Liidese kokkupanek: andmete laadimine, DOM, sündmused, URL-i seisund.
  * Kogu loogika elab moodulites — siin on ainult ühendused.
  */
-import { applyFilters, emptyState, coverage, FACET_FIELDS } from './filters.js';
+import { applyFilters, emptyState, coverage, sortByYear, FACET_FIELDS } from './filters.js';
 import { countFacet, buildKeywordTree, languageName, recordKeywords } from './facets.js';
 import { parseQuery, suggestSimilar } from './search.js';
 
@@ -342,7 +342,7 @@ function seisundUrlist() {
 
 function uuenda({ säilitaNäidatavaid = false } = {}) {
   if (!säilitaNäidatavaid) näidatavaid = TULEMUSTE_SAMM;
-  const tulemused = applyFilters(kõikKirjed, seisund);
+  const tulemused = sortByYear(applyFilters(kõikKirjed, seisund));
   kuvaKokkuvõte(tulemused);
   kuvaSoovitused(tulemused);
   kuvaAktiivsedFiltrid();
