@@ -82,7 +82,12 @@ Töövoog: `python build.py` → commit → push.
 
 ### Vaba tekstiotsing
 
-Otsib üle väljade: `pealkiri`, `pealkiri_variant`, `autor`, `märksõna`, `märksõna2`, `trükkal`.
+Otsib üle väljade: `pealkiri`, `pealkiri_variant`, `autor`, `märksõna`, `märksõna2`,
+`trükkal`, `trükkimiskoht`.
+
+`trükkimiskoht` on siin tahtlikult: see hoiab **transkribeeritud ajaloolist kuju**
+(`Dorpat,`, `Reval :`, `[Reval :`), mis on omaette uurimisandmestik. Fassetiks see ei
+kõlba (vt allpool), aga otsitav peab olema — nii leiab kasutaja `Dorpat`i.
 
 - **Osastringi vaste, kus tahes sõnas** — nagu `grepl` R-is. `samson` → `Samson`,
   `Samsonius`, `Samson von Himmelstiern`.
@@ -111,11 +116,18 @@ Vasakpaneelil, igaühe juures kirjete arv, mis **uueneb teiste aktiivsete filtri
 
 - **Märksõna** — hierarhiline, `Luule` avaneb alamteemadeks. Otsib üle `märksõna` **ja**
   `märksõna2` (vastab kasutaja R-mustrile `grepl(x, märksõna) | grepl(x, märksõna2)`).
-- **Autor**
-- **Trükkimiskoht**
+  Eraldaja ` - `, kuni 4 taset. Mitmikväärtusi (`;`) on 11 kirjes — need lahutatakse.
+  Tipptasemed: Ülikoolid (1883), Luule (1518), Religioosne kirjandus (983), Koolid (367).
+- **Autor** — kuju `Perekonnanimi, Eesnimi`
+- **Trükkikoht** — väljast **`koht`**, mitte `trükkimiskoht`. `koht` on normaliseeritud
+  tänapäevane kuju (Tallinn 3375, Tartu 2883, Riia 1138); `trükkimiskoht` on
+  transkribeeritud algkuju kirjavahemärkidega (`Dorpat,`, `Reval :`, `[Reval :`) ja
+  laguneks fassetina kümneteks variantideks samast linnast.
 - **Trükkal**
-- **Põhikeel**
-- **Formaat**
+- **Keel** — `põhikeel` on ISO 639-2 kood ja **kuvatakse eestikeelse nimena**
+  (`ger` → saksa, `lat` → ladina, `est` → eesti, `swe` → rootsi, `rus` → vene).
+  Andmestikus esineb 21 koodi.
+- **Formaat** — viis väärtust: `4°` (3300), `8°` (2466), `2°` (957), `6°` (459), `1°` (415)
 
 Filtrid **kuhjuvad** (vastab R-ahelale, kus iga `filter` ahendab eelmist tulemust).
 Iga filtri saab eraldi eemaldada.
