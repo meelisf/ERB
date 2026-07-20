@@ -56,6 +56,16 @@ function pane(element, tekst, terms) {
   return element;
 }
 
+/** Link välisele lehele, alati uude aknasse ja ilma opener-viiteta. */
+function välislink(href, tekst) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.textContent = tekst;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  return link;
+}
+
 // --- Kuvamine ---------------------------------------------------------
 
 function kuvaKokkuvõte(tulemused) {
@@ -150,12 +160,14 @@ function kirjeElement(kirje, terms) {
       dt.textContent = võti;
       const dd = document.createElement('dd');
       if (võti === 'url' && onTurvalineLink(väärtus)) {
-        const link = document.createElement('a');
-        link.href = väärtus;
-        link.textContent = 'Digiteeritud eksemplar';
-        link.target = '_blank';
-        link.rel = 'noopener';
-        dd.append(link);
+        dd.append(välislink(väärtus, 'Digiteeritud eksemplar'));
+      } else if (võti === 'ester_id') {
+        // build.py on ID kuju juba kontrollinud, aga kodeerime siiski:
+        // URL-i ehitamine kontrollimata stringist on halb harjumus.
+        dd.append(välislink(
+          `https://www.ester.ee/record=${encodeURIComponent(väärtus)}*est`,
+          `${väärtus} — kirje ESTERis`
+        ));
       } else {
         pane(dd, väärtus, terms);
       }

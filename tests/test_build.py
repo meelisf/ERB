@@ -77,6 +77,7 @@ class TestConstants(unittest.TestCase):
 
 
 from build import build_url_index, resolve_url, add_urls
+from build import ester_id, build_id_index, resolve_ester_id
 
 
 class TestUrlIndex(unittest.TestCase):
@@ -142,6 +143,48 @@ class TestAddUrls(unittest.TestCase):
         self.assertEqual(records[0]["url"], "https://digar.ee/1")
         # Väli on olemas ka siis, kui väärtust pole — nii on JSON ühtlane
         self.assertEqual(records[1]["url"], "")
+
+
+class TestEsterId(unittest.TestCase):
+    def test_eemaldab_kontrollnumbri(self):
+        # ESTERi kirjenumber on ilma viimase märgita:
+        # b16114565 -> https://www.ester.ee/record=b1611456*est
+        self.assertEqual(ester_id("b16114565"), "b1611456")
+
+    def test_eemaldab_x_kontrollnumbri(self):
+        self.assertEqual(ester_id("b1727833x"), "b1727833")
+
+    def test_tuhi_vaartus(self):
+        self.assertEqual(ester_id(""), "")
+        self.assertEqual(ester_id(None), "")
+
+    def test_lykkab_tagasi_ootamatu_kuju(self):
+        # Ainult b + numbrid + valikuline kontrollmärk on ESTERi kuju.
+        self.assertEqual(ester_id("javascript:alert(1)"), "")
+        self.assertEqual(ester_id("a12345678"), "")
+        self.assertEqual(ester_id("b12"), "")
+
+
+class TestBuildIdIndex(unittest.TestCase):
+    def _rows(self):
+        return [
+            {"title": "Jutlus", "publication_date_cleaned": "1790", "id": "b16114565"},
+            {"title": "Eleegia", "publication_date_cleaned": "1830", "id": "b11111111"},
+            {"title": "Eleegia", "publication_date_cleaned": "1830", "id": "b22222222"},
+        ]
+
+    def test_uhene_vaste_annab_ester_id(self):
+        index = build_id_index(self._rows())
+        self.assertEqual(resolve_ester_id(index, "Jutlus", "1790"), "b1611456")
+
+    def test_mitmene_vaste_jaab_tuhjaks(self):
+        # Kaks eri ESTERi kirjet - ei saa teada, kumb on oige.
+        index = build_id_index(self._rows())
+        self.assertEqual(resolve_ester_id(index, "Eleegia", "1830"), "")
+
+    def test_vaste_puudumisel_tuhi(self):
+        index = build_id_index(self._rows())
+        self.assertEqual(resolve_ester_id(index, "Olematu", "1700"), "")
 
 
 if __name__ == "__main__":

@@ -124,6 +124,63 @@ def add_urls(records, index):
     return added
 
 
+# ESTERi kirjenumber on meie id ilma viimase margita (kontrollnumber).
+# Naide: id b16114565 -> https://www.ester.ee/record=b1611456*est
+_ESTER_ID = re.compile(r"^b\d{6,8}[0-9x]$")
+
+
+def ester_id(raw_id):
+    """
+    Teisendab MARC 001 valja ESTERi kirjenumbriks.
+
+    Kontrollnumber (viimane mark, vahel 'x') tuleb ara loigata - ilma
+    selleta ESTER kirjet ei leia. Ootamatu kujuga vaartus lykatakse
+    tagasi, et see ei satuks ehitatavasse URL-i.
+    """
+    value = clean_value(raw_id)
+    if not _ESTER_ID.match(value):
+        return ""
+    return value[:-1]
+
+
+def build_id_index(enb_rows):
+    """Indeks votmega (normaliseeritud pealkiri, aasta) -> ESTERi ID-de hulk."""
+    index = defaultdict(set)
+    for row in enb_rows:
+        eid = ester_id(row.get("id"))
+        if not eid:
+            continue
+        key = (normalize_title(row.get("title")),
+               clean_value(row.get("publication_date_cleaned")))
+        index[key].add(eid)
+    return index
+
+
+def resolve_ester_id(index, title, year):
+    """
+    ESTERi ID ainult ainsa vaste korral.
+
+    Erinevalt URL-idest ei saa siin vasted kunagi "kokku langeda": iga
+    enb_books kirje on omaette ESTERi kirje, nii et mitmene vaste
+    tahendab alati, et me ei tea, milline neist on oige.
+    """
+    ids = index.get((normalize_title(title), clean_value(year)))
+    if not ids or len(ids) > 1:
+        return ""
+    return next(iter(ids))
+
+
+def add_ester_ids(records, index):
+    """Lisab igale kirjele 'ester_id' valja. Tagastab lisatud ID-de arvu."""
+    added = 0
+    for record in records:
+        eid = resolve_ester_id(index, record.get("pealkiri"), record.get("aasta"))
+        record["ester_id"] = eid
+        if eid:
+            added += 1
+    return added
+
+
 def read_enb(path=ENB_TSV):
     """
     Loeb enb_books.tsv kuni-YEAR_LIMIT kirjed.
@@ -149,15 +206,32 @@ def main():
     print(f"Loetud {len(records)} kirjet failist {ERB_CSV.name}")
 
     if ENB_TSV.exists():
-        index = build_url_index(read_enb())
-        added = add_urls(records, index)
+        # Fail on 185 MB — loeme selle ÜHE korra ja ehitame mõlemad
+        # indeksid korraga, mitte kaks eraldi läbikäiku.
+        url_index = defaultdict(set)
+        id_index = defaultdict(set)
+        for row in read_enb():
+            key = (normalize_title(row.get("title")),
+                   clean_value(row.get("publication_date_cleaned")))
+            url = clean_value(row.get("access_uri"))
+            if url:
+                url_index[key].add(url)
+            eid = ester_id(row.get("id"))
+            if eid:
+                id_index[key].add(eid)
+
+        added = add_urls(records, url_index)
         print(f"Lisatud {added} URL-i ({added / len(records) * 100:.1f}%)")
+        added_ids = add_ester_ids(records, id_index)
+        print(f"Lisatud {added_ids} ESTERi ID-d "
+              f"({added_ids / len(records) * 100:.1f}%)")
     else:
         # enb_books.tsv on .gitignore'is — leht peab ehituma ka ilma selleta,
-        # lihtsalt ilma linkideta digiteeritud eksemplaridele.
+        # lihtsalt ilma linkideta digiteeritud eksemplaridele ja ESTERisse.
         for record in records:
             record["url"] = ""
-        print(f"HOIATUS: {ENB_TSV.name} puudub, URL-e ei lisata.")
+            record["ester_id"] = ""
+        print(f"HOIATUS: {ENB_TSV.name} puudub, linke ei lisata.")
         print("Laadi alla: https://doi.org/10.5281/zenodo.14083326")
 
     OUTPUT_JSON.parent.mkdir(parents=True, exist_ok=True)

@@ -33,11 +33,24 @@ vana ERB **hierarhilise märksõnastiku** (`Luule - juhuluule - ülistusluule`).
 curated-andmestik on selle asendanud lameda EMS-tesaurusega, mis vanade trükiste
 sirvimisel eristab tunduvalt vähem.
 
-Digiteeritud eksemplaride lingid pärinevad RaRa andmestikust
-[enb_books](https://doi.org/10.5281/zenodo.14083326), vastendatud pealkirja ja aasta
-järgi. **2671 kirjet (25,7%) saab lingi.** Kui vastendus on mitmene ja kandidaadid
-viitavad erinevatele URL-idele, jääb link lisamata — vale link skanni juurde on halvem
-kui link puudu.
+Kirjed rikastatakse RaRa andmestikust
+[enb_books](https://doi.org/10.5281/zenodo.14083326), vastendades pealkirja ja aasta
+järgi (ühtib 91,8% kirjetest):
+
+| link | kate |
+|---|---|
+| **ESTERi kirje** | 8556 kirjet (82,3%) |
+| **Digiteeritud eksemplar** (digar, kivike) | 2671 kirjet (25,7%) |
+| vähemalt üks neist | 8715 kirjet (83,8%) |
+
+ESTERi URL ehitatakse MARC 001 väljast, millelt lõigatakse **kontrollnumber** ära:
+`b16114565` → `https://www.ester.ee/record=b1611456*est`. Ilma selleta ESTER kirjet ei
+leia.
+
+Kui vastendus on mitmene, jääb link lisamata — vale link on halvem kui link puudu.
+ESTERi ID puhul tähendab mitmene vaste alati ebamäärasust (993 kirjet), sest iga
+enb_books kirje on omaette ESTERi kirje. URL-ide puhul lubatakse mitmene vaste siis,
+kui kõik kandidaadid osutavad samale skannile.
 
 ### Andmestikus on lünki
 
