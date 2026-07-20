@@ -55,19 +55,19 @@ class TestNormalizeTitle(unittest.TestCase):
         self.assertEqual(normalize_title(None), "")
 
     def test_sailib_saksa_beta_ss(self):
-        # German ß should be preserved as one word, not split by space
+        # Saksa ß peab jääma sõna sisse, mitte lõhkuma seda kaheks
         self.assertEqual(normalize_title("Muß"), "muß")
 
     def test_sailib_rootsi_a_ring(self):
-        # Swedish å should be preserved
+        # Rootsi å peab säilima
         self.assertEqual(normalize_title("År"), "år")
 
     def test_sailib_ladina_ligaturid_ae(self):
-        # Latin æ ligature should be preserved
+        # Ladina ligatuur æ peab säilima
         self.assertEqual(normalize_title("Æsculapius"), "æsculapius")
 
     def test_sailib_ladina_ligaturid_oe(self):
-        # Latin œ ligature should be preserved
+        # Ladina ligatuur œ peab säilima
         self.assertEqual(normalize_title("Œuvre"), "œuvre")
 
 
