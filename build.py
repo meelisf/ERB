@@ -32,7 +32,7 @@ EMPTY_COLUMNS = ("X922.a", "X922.d")
 # Mitu tähemärki pealkirjast vastendusvõtmesse.
 TITLE_KEY_LENGTH = 60
 
-_PUNCTUATION = re.compile(r"[^a-zäöüõšž0-9 ]")
+_PUNCTUATION = re.compile(r"[^a-zäöüõšžßåæœ0-9 ]")
 _WHITESPACE = re.compile(r"\s+")
 
 
@@ -57,6 +57,12 @@ def normalize_title(title):
     """
     Pealkirja vastendusvõti: väiketähed, kirjavahemärgid eemaldatud,
     tühikud kokku surutud, esimesed 60 tähemärki.
+
+    Säilitab tähestiku:
+    - Eesti (äöüõšž), saksa (ß), rootsi (å), ladina ligatuurid (æœ)
+    Neid on säilitatud, sest korpus sisaldab peamiselt saksa (5622),
+    ladina (2868) ja rootsi (300) tekste, ja nende tähtede eemaldamine
+    pooldaks sõnad (näit. saksa 'muß' → 'mu').
 
     60 on kompromiss: vanade trükiste barokk-pealkirjad algavad tihti
     sarnaselt, aga transkriptsioonierinevused kuhjuvad pikemas tekstis.
