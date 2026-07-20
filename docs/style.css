@@ -9,6 +9,18 @@
 
 * { box-sizing: border-box; }
 
+.visuaalselt-peidetud {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 body {
   margin: 0;
   padding: 1.5rem;
@@ -56,7 +68,12 @@ header h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
 .filtrisilt button:hover { color: var(--esile); }
 
 main { display: grid; grid-template-columns: 17rem 1fr; gap: 2rem; align-items: start; }
-@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+main > * { min-width: 0; }
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+  .tulemuste-ala { order: 1; }
+  .fassetid { order: 2; }
+}
 
 .fassett { margin-bottom: 1.5rem; }
 .fassett h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em;
@@ -85,15 +102,16 @@ main { display: grid; grid-template-columns: 17rem 1fr; gap: 2rem; align-items: 
 
 .tulemused { list-style: none; margin: 0; padding: 0; }
 .kirje { padding: .8rem 0; border-bottom: 1px solid var(--joon); }
-.kirje-pealkiri { cursor: pointer; margin: 0 0 .2rem; font-size: 1rem; font-weight: normal; }
+.kirje-pealkiri { cursor: pointer; margin: 0 0 .2rem; font-size: 1rem; font-weight: normal;
+                  overflow-wrap: anywhere; }
 .kirje-pealkiri:hover { color: var(--esile); }
-.kirje-meta { color: var(--hall); font-size: .85rem; }
-.kirje-marksona { color: var(--hall); font-size: .82rem; font-style: italic; }
+.kirje-meta { color: var(--hall); font-size: .85rem; overflow-wrap: anywhere; }
+.kirje-marksona { color: var(--hall); font-size: .82rem; font-style: italic; overflow-wrap: anywhere; }
 
 .kirje-detail { margin-top: .6rem; padding: .6rem; background: var(--taust-hele); font-size: .85rem; }
 .kirje-detail dl { display: grid; grid-template-columns: 11rem 1fr; gap: .25rem .8rem; margin: 0; }
 .kirje-detail dt { color: var(--hall); }
-.kirje-detail dd { margin: 0; }
+.kirje-detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 .laadimine { color: var(--hall); }
 .tyhi-tulemus { color: var(--hall); padding: 1.5rem 0; }

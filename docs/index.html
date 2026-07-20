@@ -13,14 +13,15 @@
   </header>
 
   <div class="otsinguriba">
+    <label class="visuaalselt-peidetud" for="otsing">Otsi kirjeid</label>
     <input type="search" id="otsing" placeholder="Otsi pealkirjast, autorist, märksõnast, trükkalist…"
            autocomplete="off" spellcheck="false">
-    <label class="aastad">
-      Aastad
-      <input type="number" id="aasta-alates" placeholder="1535" min="1400" max="1840">
-      <span>–</span>
-      <input type="number" id="aasta-kuni" placeholder="1840" min="1400" max="1840">
-    </label>
+    <span class="aastad">
+      <span aria-hidden="true">Aastad</span>
+      <input type="number" id="aasta-alates" placeholder="1535" min="1400" max="1840" aria-label="Aastad alates">
+      <span aria-hidden="true">–</span>
+      <input type="number" id="aasta-kuni" placeholder="1840" min="1400" max="1840" aria-label="Aastad kuni">
+    </span>
   </div>
 
   <p class="vihje">
