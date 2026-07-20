@@ -91,8 +91,9 @@ Otsib üle väljade: `pealkiri`, `pealkiri_variant`, `autor`, `märksõna`, `mä
 (`Dorpat,`, `Reval :`, `[Reval :`), mis on omaette uurimisandmestik. Fassetiks see ei
 kõlba (vt allpool), aga otsitav peab olema — nii leiab kasutaja `Dorpat`i.
 
-- **Osastringi vaste, kus tahes sõnas** — nagu `grepl` R-is. `samson` → `Samson`,
-  `Samsonius`, `Samson von Himmelstiern`.
+- **Osastringi vaste, kus tahes sõnas** — nagu `grepl` R-is. `samson` annab 39 vastet ja
+  leiab ühtlasi ladina käändevormid `Samsonio` (15) ja `Samsonium` (9) — sellel korpusel
+  on see osastringiotsingu peamine praktiline väärtus.
 - **Tõsttundetu.** `luule` leiab ka `Luule`; kasutaja ei pea kirjutama `"Luule|luule"`.
 - **Mitu sõna = kõik peavad esinema**, ükskõik millises otsitavas väljas. `samson jutlus`
   leiab kirje, kus Samson on autoris ja jutlus märksõnas.
@@ -106,7 +107,9 @@ otsingu ettearvamatuks.
 
 Selle asemel: kui otsingusõna ei anna ühtki vastet, pakub liides välja andmestikus
 tegelikult esinevad lähedased variandid koos esinemisarvuga
-(`Reval` → *"ei leitud; andmestikus on Rewal (312), Revall (7)"*). Kontroll jääb kasutajale.
+(`revael` → *"ei leitud; andmestikus on reval (5411), revall (263), revel (25)"*).
+Kontroll jääb kasutajale. NB: `reval` ise annab 3120 vastet — soovitused käivituvad
+ainult siis, kui vasteid on null.
 
 ### Aastavahemik
 
