@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeForSearch, parseQuery, recordMatchesQuery, SEARCH_FIELDS } from '../docs/search.js';
+import { normalizeForSearch, parseQuery, recordMatchesQuery, SEARCH_FIELDS, suggestSimilar, editDistance } from '../docs/search.js';
 
 test('normalizeForSearch teisendab väiketäheks', () => {
   assert.equal(normalizeForSearch('Samsonius'), 'samsonius');
@@ -99,4 +99,35 @@ test('tühi päring sobib kõigi kirjetega', () => {
 
 test('puuduv väli ei põhjusta viga', () => {
   assert.equal(recordMatchesQuery({ pealkiri: 'Kalender' }, parseQuery('kalender')), true);
+});
+
+test('editDistance loeb asendused ja lisamised', () => {
+  assert.equal(editDistance('reval', 'rewal'), 1);
+  assert.equal(editDistance('reval', 'revall'), 1);
+  assert.equal(editDistance('reval', 'reval'), 0);
+  assert.equal(editDistance('kass', 'koer'), 3);
+});
+
+test('suggestSimilar pakub andmestikus esinevaid lähedasi sõnu', () => {
+  const records = [
+    { trükkimiskoht: 'Rewal :' },
+    { trükkimiskoht: 'Rewal,' },
+    { trükkimiskoht: 'Revall :' },
+    { trükkimiskoht: 'Dorpat,' },
+  ];
+  const soovitused = suggestSimilar(records, 'reval');
+  assert.equal(soovitused[0].value, 'rewal');
+  assert.equal(soovitused[0].count, 2);
+  assert.ok(soovitused.some((s) => s.value === 'revall'));
+  assert.ok(!soovitused.some((s) => s.value === 'dorpat'));
+});
+
+test('suggestSimilar tagastab tühja massiivi, kui midagi lähedast pole', () => {
+  const records = [{ pealkiri: 'Kalender' }];
+  assert.deepEqual(suggestSimilar(records, 'xyzzy'), []);
+});
+
+test('suggestSimilar ei paku sõna, mis on juba täpne vaste', () => {
+  const records = [{ pealkiri: 'Kalender' }];
+  assert.deepEqual(suggestSimilar(records, 'kalender'), []);
 });

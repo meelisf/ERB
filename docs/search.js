@@ -68,3 +68,62 @@ export function recordMatchesQuery(record, terms) {
     haystacks.some((haystack) => haystack.includes(term.text))
   );
 }
+
+/**
+ * Levenshteini kaugus. Kasutatakse ainult siis, kui otsing ei andnud
+ * ühtki vastet, seega jõudlus pole kriitiline.
+ */
+export function editDistance(a, b) {
+  if (a === b) return 0;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(
+        current[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + cost
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+// Sõnaks loetakse tähtede ja numbrite jada; kirjavahemärgid eraldavad.
+const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
+
+/**
+ * Kui otsing ei andnud vasteid, pakub andmestikus TEGELIKULT esinevaid
+ * lähedasi sõnu koos esinemisarvuga. Kirjapilti ei parandata automaatselt
+ * — kontroll jääb kasutajale.
+ */
+export function suggestSimilar(records, term, limit = 5) {
+  const needle = normalizeForSearch(term);
+  if (!needle) return [];
+  // Lubatud kaugus kasvab sõna pikkusega: lühikeste sõnade puhul
+  // annaks kaugus 2 liiga palju juhuslikku müra.
+  const maxDistance = needle.length <= 4 ? 1 : 2;
+
+  const counts = new Map();
+  for (const record of records) {
+    for (const field of SEARCH_FIELDS) {
+      const value = normalizeForSearch(record[field]);
+      if (!value) continue;
+      for (const word of value.match(WORD_PATTERN) ?? []) {
+        // Täpne vaste ei ole soovitus — kui see esineks, poleks
+        // otsing tulemusteta olnud.
+        if (word === needle) continue;
+        if (Math.abs(word.length - needle.length) > maxDistance) continue;
+        if (editDistance(word, needle) > maxDistance) continue;
+        counts.set(word, (counts.get(word) ?? 0) + 1);
+      }
+    }
+  }
+
+  return [...counts.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'et'))
+    .slice(0, limit);
+}
