@@ -1,0 +1,10 @@
+# Liiga suur GitHubi jaoks (185 MB, piir on 100 MB).
+# Vajalik ainult build.py jooksutamiseks lokaalselt, URL-ide vastendamiseks.
+# Allikas: https://doi.org/10.5281/zenodo.14083326
+enb_books.tsv
+
+# Ülesvoolu pipeline, omaette repositoorium
+enb-curator/
+
+__pycache__/
+.DS_Store
