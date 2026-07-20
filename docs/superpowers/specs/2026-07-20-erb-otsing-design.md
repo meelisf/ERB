@@ -45,7 +45,7 @@ kaetus on ka `enb_books.tsv`-s. Liides peab neid nähtavaks tegema (vt "Kaetuse 
 1. Loeb `erb_1840.csv`.
 2. Loeb `enb_books.tsv`, filtreerib `publication_date_cleaned <= 1840` (10 372 kirjet),
    ehitab indeksi võtmega **(pealkirja esimesed 60 normaliseeritud tähemärki, aasta)**.
-   Normaliseerimine: väiketähed, kõik peale `a-zäöüõšž0-9` ja tühiku eemaldatud,
+   Normaliseerimine: väiketähed, kõik peale `a-zäöüõšžßåæœ0-9` ja tühiku eemaldatud,
    järjestikused tühikud kokku surutud.
 3. Lisab veeru `url`. Täidetakse ainult siis, kui vaste on üheselt tuvastatav (üks vaste)
    **või** kõik vasted näitavad sama URL-i. Kui mitmene vaste annab erinevad URL-id
@@ -54,7 +54,9 @@ kaetus on ka `enb_books.tsv`-s. Liides peab neid nähtavaks tegema (vt "Kaetuse 
 5. Teisendab stringi `"NA"` tühjaks väärtuseks kõigis väljades.
 6. Kirjutab `docs/data.json`.
 
-Mõõdetud tulemus: **2 910 kirjet (28,0%) saab URL-i**, neist 2 512 ühese vastega.
+Mõõdetud tulemus: **2 671 kirjet (25,7%) saab URL-i** — 2 512 ühese vastega ja 159
+mitmese, kuid kokkulangeva URL-iga. Lisaks 239 võtit langeb välja vastuoluliste
+URL-ide tõttu (2 671 + 239 = 2 910 kirjet, millel vaste üldse leidus).
 Vastenduse üldkate on 91,8% (9 549 / 10 399).
 
 Skript on korratav: `erb_1840.csv` uuendamisel või uue `enb_books.tsv` versiooni
@@ -69,7 +71,7 @@ docs/
   index.html
   app.js
   style.css
-  data.json      (build.py väljund, 12,6 MB, gzip'ituna 2,4 MB üle liini)
+  data.json      (build.py väljund, 12,8 MB, gzip'ituna ~2,4 MB üle liini)
 ```
 
 Puhas JavaScript, **ilma raamistiku ja build-sammuta**. Põhjendus: leht peab töötama ka
@@ -117,7 +119,7 @@ Vasakpaneelil, igaühe juures kirjete arv, mis **uueneb teiste aktiivsete filtri
 - **Märksõna** — hierarhiline, `Luule` avaneb alamteemadeks. Otsib üle `märksõna` **ja**
   `märksõna2` (vastab kasutaja R-mustrile `grepl(x, märksõna) | grepl(x, märksõna2)`).
   Eraldaja ` - `, kuni 4 taset. Mitmikväärtusi (`;`) on 11 kirjes — need lahutatakse.
-  Tipptasemed: Ülikoolid (1883), Luule (1518), Religioosne kirjandus (983), Koolid (367).
+  Tipptasemed: Ülikoolid (1883), Luule (1519), Religioosne kirjandus (988), Koolid (367).
 - **Autor** — kuju `Perekonnanimi, Eesnimi`
 - **Trükkikoht** — väljast **`koht`**, mitte `trükkimiskoht`. `koht` on normaliseeritud
   tänapäevane kuju (Tallinn 3375, Tartu 2883, Riia 1138); `trükkimiskoht` on

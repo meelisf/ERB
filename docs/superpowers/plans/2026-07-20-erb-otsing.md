@@ -1185,7 +1185,7 @@ EMPTY_COLUMNS = ("X922.a", "X922.d")
 # Mitu tähemärki pealkirjast vastendusvõtmesse.
 TITLE_KEY_LENGTH = 60
 
-_PUNCTUATION = re.compile(r"[^a-zäöüõšž0-9 ]")
+_PUNCTUATION = re.compile(r"[^a-zäöüõšžßåæœ0-9 ]")
 _WHITESPACE = re.compile(r"\s+")
 
 
@@ -1453,15 +1453,15 @@ Run: `python3 build.py`
 Expected:
 ```
 Loetud 10399 kirjet failist erb_1840.csv
-Lisatud 2910 URL-i (28.0%)
-Kirjutatud .../docs/data.json (12.6 MB)
+Lisatud 2671 URL-i (25.7%)
+Kirjutatud .../docs/data.json (12.8 MB)
 ```
 
-Kui URL-ide arv erineb oluliselt 2910-st, on vastendusloogika muutunud — uuri enne edasiminekut.
+Kui URL-ide arv erineb oluliselt 2671-st, on vastendusloogika muutunud — uuri enne edasiminekut.
 
 - [ ] **Step 6: Lisa `docs/data.json` gitti**
 
-Fail on 12,6 MB — alla GitHubi 100 MB piiri, aga üle 50 MB hoiatuspiiri ei lähe. Ta **peab** repos olema, sest GitHub Pages serveerib staatilisi faile ja `build.py` ei jookse serveris.
+Fail on 12,8 MB — alla GitHubi 100 MB piiri, aga üle 50 MB hoiatuspiiri ei lähe. Ta **peab** repos olema, sest GitHub Pages serveerib staatilisi faile ja `build.py` ei jookse serveris.
 
 ```bash
 git add build.py tests/test_build.py docs/data.json
