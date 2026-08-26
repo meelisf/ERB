@@ -14,8 +14,12 @@
 
   <div class="otsinguriba">
     <label class="visuaalselt-peidetud" for="otsing">Otsi kirjeid</label>
-    <input type="search" id="otsing" placeholder="Otsi pealkirjast, autorist, märksõnast, trükkalist…"
-           autocomplete="off" spellcheck="false">
+    <span class="otsinguvali">
+      <input type="search" id="otsing" placeholder="Otsi pealkirjast, autorist, märksõnast, trükkalist…"
+             autocomplete="off" spellcheck="false">
+      <button type="button" id="tyhista-otsing" class="tyhista-otsing" hidden
+              aria-label="Tühjenda otsing" title="Tühjenda otsing">×</button>
+    </span>
     <span class="aastad">
       <span aria-hidden="true">Aastad</span>
       <input type="number" id="aasta-alates" placeholder="1535" min="1400" max="1840" aria-label="Aastad alates">
@@ -24,13 +28,13 @@
     </span>
   </div>
 
+  <div id="aktiivsed-filtrid" class="aktiivsed-filtrid" hidden></div>
+
   <p class="vihje">
     Otsing leiab osalisi sõnu: <code>samson</code> annab ka <code>Samsonius</code>.
     Mitu sõna tähendab, et kõik peavad esinema. Täpne fraas käib jutumärkides:
     <code>"vana testament"</code>.
   </p>
-
-  <div id="aktiivsed-filtrid" class="aktiivsed-filtrid" hidden></div>
 
   <main>
     <aside id="fassetid" class="fassetid">

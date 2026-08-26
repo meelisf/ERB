@@ -114,6 +114,7 @@ function kuvaSoovitused(tulemused) {
     nupp.addEventListener('click', () => {
       seisund.query = soovitus.value;
       el('otsing').value = soovitus.value;
+      uuendaOtsinguTühjendust();
       uuenda();
     });
     sihtmärk.append(nupp, ` (${soovitus.count})`);
@@ -311,12 +312,7 @@ function kuvaAktiivsedFiltrid() {
   if (seisund.yearFrom || seisund.yearTo) {
     sildid.push({
       tekst: `Aastad: ${seisund.yearFrom || '…'}–${seisund.yearTo || '…'}`,
-      eemalda: () => {
-        seisund.yearFrom = '';
-        seisund.yearTo = '';
-        el('aasta-alates').value = '';
-        el('aasta-kuni').value = '';
-      },
+      eemalda: tühjendaAastad,
     });
   }
 
@@ -327,11 +323,42 @@ function kuvaAktiivsedFiltrid() {
     span.append(silt.tekst);
     const nupp = document.createElement('button');
     nupp.textContent = '×';
-    nupp.title = 'Eemalda filter';
+    nupp.title = `Eemalda filter: ${silt.tekst}`;
+    // Sildi tekst käib ka aria-labelisse: ainult "×" ei ütle ekraanilugejale,
+    // millise filtri nupp eemaldab, ja neid on korraga mitu.
+    nupp.setAttribute('aria-label', `Eemalda filter: ${silt.tekst}`);
     nupp.addEventListener('click', () => { silt.eemalda(); uuenda(); });
     span.append(nupp);
     sihtmärk.append(span);
   }
+
+  // Ühe filtri saab sildilt kustutada; alles mitme puhul on koondnupust kasu.
+  if (sildid.length > 1) {
+    const koik = document.createElement('button');
+    koik.type = 'button';
+    koik.className = 'tyhista-koik';
+    koik.textContent = 'Tühista kõik filtrid';
+    koik.addEventListener('click', () => {
+      seisund.keyword = [];
+      seisund.facets = {};
+      tühjendaAastad();
+      uuenda();
+    });
+    sihtmärk.append(koik);
+  }
+}
+
+/** Nullib aastavahemiku nii seisundis kui ka väljadel. */
+function tühjendaAastad() {
+  seisund.yearFrom = '';
+  seisund.yearTo = '';
+  el('aasta-alates').value = '';
+  el('aasta-kuni').value = '';
+}
+
+/** Otsingu tühjendusnupp on nähtav ainult siis, kui kastis on midagi. */
+function uuendaOtsinguTühjendust() {
+  el('tyhista-otsing').hidden = el('otsing').value === '';
 }
 
 // --- Seisund ----------------------------------------------------------
@@ -395,12 +422,22 @@ function uuenda({ säilitaNäidatavaid = false } = {}) {
 function seoSündmused() {
   let ajastaja;
   el('otsing').addEventListener('input', (sündmus) => {
-    // Väike viivitus, et iga klahvivajutus ei käivitaks täisfiltreerimist.
+    // Nupu nähtavus kohe, filtreerimine viivitusega: väike viivitus hoiab ära
+    // täisfiltreerimise iga klahvivajutuse peale, aga nupp ei tohi hilineda.
+    uuendaOtsinguTühjendust();
     clearTimeout(ajastaja);
     ajastaja = setTimeout(() => {
       seisund.query = sündmus.target.value;
       uuenda();
     }, 150);
+  });
+  el('tyhista-otsing').addEventListener('click', () => {
+    clearTimeout(ajastaja);
+    seisund.query = '';
+    el('otsing').value = '';
+    uuendaOtsinguTühjendust();
+    el('otsing').focus();
+    uuenda();
   });
   for (const [id, väli] of [['aasta-alates', 'yearFrom'], ['aasta-kuni', 'yearTo']]) {
     el(id).addEventListener('input', (sündmus) => {
@@ -422,6 +459,7 @@ async function käivita() {
   }
   el('laadimine').hidden = true;
   seisundUrlist();
+  uuendaOtsinguTühjendust();
   seoSündmused();
   uuenda();
 }

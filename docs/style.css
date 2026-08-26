@@ -5,6 +5,8 @@
   --taust: #fff;
   --esile: #7a1f1f;
   --taust-hele: #f7f5f2;
+  --esile-taust: #f6eae7;
+  --esile-joon: #d9b3ad;
 }
 
 * { box-sizing: border-box; }
@@ -40,13 +42,30 @@ header h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
   align-items: center;
 }
 
+.otsinguvali { position: relative; display: flex; flex: 1 1 24rem; min-width: 0; }
+
 #otsing {
-  flex: 1 1 24rem;
-  padding: .6rem .8rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .6rem 2.2rem .6rem .8rem;
   font: inherit;
   border: 1px solid var(--joon);
   border-radius: 3px;
 }
+
+/* Brauseri oma tühjendusristike peidetakse: meil on omaenda nupp, mis on
+   alati nähtav (mitte ainult fookuses) ja käitub kõigis brauserites ühtmoodi. */
+#otsing::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* Aktsentvärvis, mitte hall: hall ristike sulab halli raami ja halli
+   kohatäitetekstiga kokku ega loe ära kui klõpsatav. */
+.tyhista-otsing {
+  position: absolute; right: .3rem; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; cursor: pointer; color: var(--esile);
+  font: inherit; font-size: 1.2rem; line-height: 1;
+  padding: .1rem .4rem; border-radius: 999px;
+}
+.tyhista-otsing:hover { background: var(--esile-taust); }
 
 .aastad { display: flex; align-items: center; gap: .4rem; color: var(--hall); }
 .aastad input { width: 5.5rem; padding: .6rem .5rem; font: inherit;
@@ -55,18 +74,35 @@ header h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
 .vihje { margin: .6rem 0 1rem; font-size: .85rem; color: var(--hall); }
 .vihje code { background: var(--taust-hele); padding: .1rem .3rem; border-radius: 2px; }
 
-.aktiivsed-filtrid { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+/* Filtririba on otsingukasti all, vihjeteksti kohal: valitud piirang peab
+   olema silmaga leitav sealtsamast, kus ta tekkis. */
+.aktiivsed-filtrid {
+  display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
+  margin: .7rem 0 0;
+}
+/* Silt kannab lehe aktsentvärvi, mitte halli: aktiivne piirang on erand
+   tavaolekust ja peab olema leheküljel kõige silmatorkavam element.
+   Hall silt jäi kasutajal märkamata ja ta imestas tulemuste vähesuse üle. */
 .filtrisilt {
-  display: inline-flex; gap: .4rem; align-items: center;
-  padding: .2rem .5rem; background: var(--taust-hele);
-  border: 1px solid var(--joon); border-radius: 3px; font-size: .85rem;
+  display: inline-flex; gap: .1rem; align-items: center;
+  padding: .25rem .25rem .25rem .6rem; background: var(--esile-taust);
+  border: 1px solid var(--esile-joon); border-radius: 999px;
+  font-size: .85rem; color: var(--esile);
   min-width: 0; overflow-wrap: anywhere;
 }
 .filtrisilt button {
-  border: 0; background: none; cursor: pointer; color: var(--hall);
-  font: inherit; padding: 0; line-height: 1;
+  border: 0; background: none; cursor: pointer; color: var(--esile);
+  font: inherit; font-size: 1rem; line-height: 1;
+  padding: .1rem .3rem; border-radius: 999px; opacity: .7;
 }
-.filtrisilt button:hover { color: var(--esile); }
+.filtrisilt button:hover { opacity: 1; background: var(--esile-joon); }
+
+.tyhista-koik {
+  border: 0; background: none; cursor: pointer; color: var(--esile);
+  font: inherit; font-size: .85rem; padding: .2rem .25rem;
+  text-decoration: underline;
+}
+.tyhista-koik:hover { color: var(--tekst); }
 
 main { display: grid; grid-template-columns: 17rem 1fr; gap: 2rem; align-items: start; }
 main > * { min-width: 0; }
